@@ -8,7 +8,7 @@
 /* main body styling with background and font */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #f0f2f5;
+    background: #e8f5e9;
     padding: 20px;
 }
 
@@ -20,7 +20,7 @@ body {
 
 /* header gradient background and text styling */
 .header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1a4314 0%, #2d6a1f 100%);
     color: white;
     padding: 25px;
     border-radius: 15px;
@@ -55,7 +55,7 @@ input {
 
 /* default button styling */
 button {
-    background: #667eea;
+    background: #2d6a1f;
     color: white;
     padding: 10px 20px;
     border: none;
@@ -67,7 +67,7 @@ button {
 
 /* button hover effect */
 button:hover {
-    background: #5a67d8;
+    background: #1a4314;
 }
 
 /* dashboard white card with shadow */
