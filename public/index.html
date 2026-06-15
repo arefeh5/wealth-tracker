@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wealth Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- main container div for centering and layout control -->
+    <div class="container">
+        <!-- header section with title and description -->
+        <div class="header">
+            <h1>💵 Wealth & Asset Tracker</h1>
+            <p>Track your money</p>
+        </div>
+
+        <!-- form section where users add new transactions -->
+        <div class="form-box">
+            <h2>Add Transaction</h2>
+            <!-- form data gets sent to javascript -->
+            <form id="transactionForm">
+                <label>Description:</label>
+                <!-- input value read by javascript -->
+                <input type="text" id="desc" placeholder="e.g., Groceries, Paycheck">
+                
+                <label>Amount ($):</label>
+                <!-- amount value read by javascript -->
+                <input type="number" id="amt" step="0.01" placeholder="Positive for income, negative for expense">
+                
+                <!-- button click triggers javascript -->
+                <button type="submit" id="submitBtn">Add</button>
+            </form>
+        </div>
+
+        <!-- dashboard displays current balance, income, and expenses -->
+        <div class="dashboard">
+            <h2>Dashboard</h2>
+            <div class="balance-box">
+                <!-- span values updated by javascript -->
+                <p>Balance: <span id="balance">$0.00</span></p>
+                <p>Income: <span id="incomeTotal">$0.00</span></p>
+                <p>Expenses: <span id="expenseTotal">$0.00</span></p>
+            </div>
+        </div>
+
+        <!-- history box shows list of all transactions -->
+        <div class="history-box">
+            <h2>Transaction History</h2>
+            <!-- transaction items inserted here by javascript -->
+            <div id="transactionList">
+                <p>No transactions yet</p>
+            </div>
+            <!-- button click clears all data -->
+            <button id="clearBtn" class="clear-button">Clear Everything</button>
+        </div>
+
+        <!-- simple footer with note about data saving -->
+        <div class="footer">
+            <p>Data saves automatically</p>
+        </div>
+    </div>
+
+    <!-- javascript file loaded at the end of body -->
+    <script src="script.js"></script>
+</body>
+</html>
