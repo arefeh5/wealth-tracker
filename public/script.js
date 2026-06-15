@@ -1,7 +1,7 @@
-// array to hold all transaction objects
+// this array holds all my transactions
 let allTransactions = []
 
-// get references to all DOM elements we need to interact with
+// get all the html elements i need to work with
 const balanceSpan = document.getElementById('balance')
 const incomeSpan = document.getElementById('incomeTotal')
 const expenseSpan = document.getElementById('expenseTotal')
@@ -11,192 +11,188 @@ const descInput = document.getElementById('desc')
 const amountInput = document.getElementById('amt')
 const clearAllBtn = document.getElementById('clearBtn')
 
-// load saved data from localStorage when page loads
-function getFromStorage() {
-    // try to get existing data from browser storage
-    const saved = localStorage.getItem('my_wealth_data')
-    
-    if(saved) {
-        // if data exists, convert from JSON string back to array
-        allTransactions = JSON.parse(saved)
-    } else {
-        // if no saved data, create example transactions so page is not empty
-        allTransactions = [
-            { id: 1, text: 'Starting balance', value: 500 },
-            { id: 2, text: 'Rent', value: -1200 },
-            { id: 3, text: 'Freelance work', value: 350 }
-        ]
-        // save these example transactions to storage
-        saveToStorage()
+// this loads the transactions from the server when the page first opens
+async function loadFromServer() {
+    try {
+        // ask the server for all the transactions
+        const response = await fetch('/api/transactions')
+        // if something went wrong throw an error
+        if (!response.ok) throw new Error('Failed to load')
+        // turn the response into json and save it to my array
+        allTransactions = await response.json()
+        // update the numbers and the list on the page
+        updateNumbers()
+        showList()
+    } catch (error) {
+        // show an error message in the console and a popup
+        console.error('Error loading:', error)
+        alert('Could not load transactions. Is the server running?')
     }
-    
-    // update the dashboard numbers and transaction list
-    updateNumbers()
-    showList()
 }
 
-// save the current transactions array to localStorage
-function saveToStorage() {
-    localStorage.setItem('my_wealth_data', JSON.stringify(allTransactions))
+// this adds a new transaction to the server
+async function addNewTransaction(description, amountValue) {
+    try {
+        // send a post request to the server with the new transaction
+        const response = await fetch('/api/transactions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: description, value: parseFloat(amountValue) })
+        })
+        
+        // if something went wrong throw an error
+        if (!response.ok) throw new Error('Failed to add')
+        
+        // get the saved transaction from the server
+        const savedTransaction = await response.json()
+        // add it to my local array
+        allTransactions.push(savedTransaction)
+        // update the page
+        updateNumbers()
+        showList()
+    } catch (error) {
+        // show an error message
+        console.error('Error adding:', error)
+        alert('Could not add transaction')
+    }
 }
 
-// calculate and update balance, total income, and total expenses
+// this removes a transaction from the server
+async function removeTransaction(idToRemove) {
+    try {
+        // send a delete request to the server with the id
+        const response = await fetch(`/api/transactions/${idToRemove}`, { method: 'DELETE' })
+        // if something went wrong throw an error
+        if (!response.ok) throw new Error('Failed to delete')
+        
+        // make a new array without the deleted transaction
+        const remaining = []
+        for (let i = 0; i < allTransactions.length; i++) {
+            if (allTransactions[i].id !== idToRemove) {
+                remaining.push(allTransactions[i])
+            }
+        }
+        // replace my old array with the new one
+        allTransactions = remaining
+        // update the page
+        updateNumbers()
+        showList()
+    } catch (error) {
+        // show an error message
+        console.error('Error deleting:', error)
+        alert('Could not delete transaction')
+    }
+}
+
+// this deletes all transactions
+async function eraseAll() {
+    // ask the user if they are sure
+    if (confirm('Delete everything? This cannot be undone.')) {
+        // loop through each transaction and delete it one by one
+        for (let i = 0; i < allTransactions.length; i++) {
+            await removeTransaction(allTransactions[i].id)
+        }
+    }
+}
+
+// this calculates the balance income and expenses
 function updateNumbers() {
     let totalIncome = 0
     let totalExpense = 0
     
-    // loop through every transaction to add up income and expenses
-    allTransactions.forEach(function(transaction) {
-        let amount = transaction.value
-        if(amount > 0) {
+    // loop through all transactions
+    for (let i = 0; i < allTransactions.length; i++) {
+        let amount = allTransactions[i].value
+        if (amount > 0) {
             // positive numbers are income
             totalIncome = totalIncome + amount
         } else {
-            // negative numbers are expenses, multiply by -1 to make positive
+            // negative numbers are expenses
+            // multiply by -1 to make it positive for display
             totalExpense = totalExpense + (amount * -1)
         }
-    })
+    }
     
     // balance is income minus expenses
     let currentBalance = totalIncome - totalExpense
     
-    // update the HTML spans with formatted dollar amounts
+    // update the numbers on the page
     balanceSpan.innerHTML = '$' + currentBalance.toFixed(2)
     incomeSpan.innerHTML = '$' + totalIncome.toFixed(2)
     expenseSpan.innerHTML = '$' + totalExpense.toFixed(2)
 }
 
-// display all transactions in the transaction list container
+// this shows the list of transactions on the page
 function showList() {
-    // clear the current list before redrawing
+    // clear the current list
     listContainer.innerHTML = ''
     
-    // show friendly message if there are no transactions
-    if(allTransactions.length === 0) {
+    // show a message if there are no transactions
+    if (allTransactions.length === 0) {
         listContainer.innerHTML = '<p>No transactions yet</p>'
         return
     }
     
-    // loop through all transactions and create HTML for each one
-    allTransactions.forEach(function(transaction) {
-        // create a new div for this transaction
+    // loop through all transactions and create html for each one
+    for (let i = 0; i < allTransactions.length; i++) {
+        let t = allTransactions[i]
+        
+        // create a div for this transaction
         let div = document.createElement('div')
         
-        // add appropriate class based on whether it is income or expense
-        if(transaction.value > 0) {
+        // add the right class based on if its income or expense
+        if (t.value > 0) {
             div.className = 'transaction-item income'
         } else {
             div.className = 'transaction-item expense'
         }
         
-        // format the amount with + or - sign and dollar symbol
-        let amountDisplay = transaction.value
-        let amountText = ''
-        
-        if(amountDisplay > 0) {
-            amountText = '+$' + amountDisplay.toFixed(2)
+        // format the amount with a plus or minus sign
+        let amountText
+        if (t.value > 0) {
+            amountText = '+$' + t.value.toFixed(2)
         } else {
-            amountText = '-$' + (amountDisplay * -1).toFixed(2)
+            amountText = '-$' + (t.value * -1).toFixed(2)
         }
         
-        // set the HTML content for this transaction div
+        // set the html inside the div
         div.innerHTML = `
-            <span><strong>${transaction.text}</strong></span>
-            <span style="color: ${transaction.value > 0 ? '#48bb78' : '#f56565'}">${amountText}</span>
-            <button class="delete-transaction" data-id="${transaction.id}">Delete</button>
+            <span><strong>${t.text}</strong></span>
+            <span style="color: ${t.value > 0 ? '#48bb78' : '#f56565'}">${amountText}</span>
+            <button class="delete-transaction" data-id="${t.id}">Delete</button>
         `
         
-        // add the div to the transaction list container
+        // add the div to the list on the page
         listContainer.appendChild(div)
-    })
+    }
     
-    // add click event listeners to all delete buttons
-    let allDeleteButtons = document.querySelectorAll('.delete-transaction')
-    allDeleteButtons.forEach(function(button) {
-        button.addEventListener('click', function(e) {
-            let buttonId = parseInt(this.getAttribute('data-id'))
+    // add click listeners to all the delete buttons
+    const allDeleteButtons = document.querySelectorAll('.delete-transaction')
+    for (let i = 0; i < allDeleteButtons.length; i++) {
+        allDeleteButtons[i].addEventListener('click', function() {
+            const buttonId = parseInt(this.getAttribute('data-id'))
             removeTransaction(buttonId)
         })
-    })
-}
-
-// add a new transaction to the array and save everything
-function addNewTransaction(description, amountValue) {
-    // use current timestamp as unique id for this transaction
-    let newId = Date.now()
-    
-    // create the new transaction object
-    let newTransaction = {
-        id: newId,
-        text: description,
-        value: parseFloat(amountValue)
-    }
-    
-    // add to the transactions array
-    allTransactions.push(newTransaction)
-    // save to localStorage
-    saveToStorage()
-    // update the dashboard numbers
-    updateNumbers()
-    // redraw the transaction list
-    showList()
-}
-
-// remove a transaction by its id
-function removeTransaction(idToRemove) {
-    // create a new array without the transaction to delete
-    let remainingTransactions = []
-    
-    allTransactions.forEach(function(transaction) {
-        if(transaction.id !== idToRemove) {
-            remainingTransactions.push(transaction)
-        }
-    })
-    
-    // replace the old array with the filtered one
-    allTransactions = remainingTransactions
-    // save to localStorage
-    saveToStorage()
-    // update the dashboard numbers
-    updateNumbers()
-    // redraw the transaction list
-    showList()
-}
-
-// delete all transactions after user confirmation
-function eraseAll() {
-    // ask user to confirm before deleting everything
-    let userSaidYes = confirm('Delete everything? This cannot be undone.')
-    
-    if(userSaidYes) {
-        // empty the transactions array
-        allTransactions = []
-        // save empty array to localStorage
-        saveToStorage()
-        // update dashboard (will show zeros)
-        updateNumbers()
-        // redraw empty transaction list
-        showList()
     }
 }
 
-// handle form submission when user adds a new transaction
+// this handles when the user submits the form
 function onSubmitForm(event) {
-    // prevent page from refreshing on form submit
+    // stop the page from refreshing
     event.preventDefault()
     
-    // get values from input fields and remove extra spaces
+    // get the values from the form
     let descriptionText = descInput.value.trim()
     let amountNumber = amountInput.value
     
-    // validate that description is not empty
-    if(descriptionText === '') {
+    // check if description is empty
+    if (descriptionText === '') {
         alert('Please enter a description')
         return
     }
     
-    // validate that amount is a valid number
-    if(amountNumber === '' || isNaN(amountNumber)) {
+    // check if amount is empty or not a number
+    if (amountNumber === '' || isNaN(amountNumber)) {
         alert('Please enter a valid amount')
         return
     }
@@ -204,16 +200,16 @@ function onSubmitForm(event) {
     // add the new transaction
     addNewTransaction(descriptionText, parseFloat(amountNumber))
     
-    // clear the form inputs for the next transaction
+    // clear the form
     descInput.value = ''
     amountInput.value = ''
-    // put cursor back in description field for convenience
+    // put the cursor back in the description field
     descInput.focus()
 }
 
-// set up event listeners for form submission and clear button
+// set up the event listeners
 form.addEventListener('submit', onSubmitForm)
 clearAllBtn.addEventListener('click', eraseAll)
 
-// initialize the app by loading saved data when page loads
-getFromStorage()
+// load the data when the page loads
+loadFromServer()
