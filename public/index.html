@@ -12,24 +12,24 @@
     <div class="container">
         <!-- header section with title and description -->
         <div class="header">
-            <h1>💰 Wealth & Asset Tracker</h1>
+            <h1>💵 Wealth & Asset Tracker</h1>
             <p>Track your money</p>
         </div>
 
         <!-- form section where users add new transactions -->
         <div class="form-box">
             <h2>Add Transaction</h2>
-            <!-- TODO: add javascript to handle form submission -->
+            <!-- form data gets sent to javascript -->
             <form id="transactionForm">
                 <label>Description:</label>
-                <!-- TODO: javascript will read value from this input -->
+                <!-- input value read by javascript -->
                 <input type="text" id="desc" placeholder="e.g., Groceries, Paycheck">
                 
                 <label>Amount ($):</label>
-                <!-- TODO: javascript will read amount from this input -->
+                <!-- amount value read by javascript -->
                 <input type="number" id="amt" step="0.01" placeholder="Positive for income, negative for expense">
                 
-                <!-- TODO: javascript will listen for click on this button -->
+                <!-- button click triggers javascript -->
                 <button type="submit" id="submitBtn">Add</button>
             </form>
         </div>
@@ -38,7 +38,7 @@
         <div class="dashboard">
             <h2>Dashboard</h2>
             <div class="balance-box">
-                <!-- TODO: javascript will update these spans with real numbers -->
+                <!-- span values updated by javascript -->
                 <p>Balance: <span id="balance">$0.00</span></p>
                 <p>Income: <span id="incomeTotal">$0.00</span></p>
                 <p>Expenses: <span id="expenseTotal">$0.00</span></p>
@@ -48,11 +48,11 @@
         <!-- history box shows list of all transactions -->
         <div class="history-box">
             <h2>Transaction History</h2>
-            <!-- TODO: javascript will dynamically add transaction items inside this div -->
+            <!-- transaction items inserted here by javascript -->
             <div id="transactionList">
                 <p>No transactions yet</p>
             </div>
-            <!-- TODO: javascript will clear all data when this button is clicked -->
+            <!-- button click clears all data -->
             <button id="clearBtn" class="clear-button">Clear Everything</button>
         </div>
 
